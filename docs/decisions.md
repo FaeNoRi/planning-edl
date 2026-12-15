@@ -13,7 +13,7 @@
 | 2026-12-15 | D5 | Base de données **compatible** : même schéma, ajouts seulement (index, tables, colonnes nullables). **La transition doit être irréprochable** : l'outil est indispensable au quotidien de l'EDL (Invariants 1 à 3 de `CLAUDE.md`) | Utilisateur |
 | 2026-12-15 | D6 | Hébergement : **OVH mutualisé sans SSH, PHP 8.4** (passage en 8.5 possible). Cron réglé dans l'interface d'administration OVH | Utilisateur |
 | 2026-12-15 | D7 | Périmètre : **modernisation de l'existant** d'abord. Les nouvelles fonctionnalités attendent que la nouvelle version soit stable | Utilisateur |
-| 2026-12-15 | D8 | **Failles de sécurité corrigées au plus vite** dans l'application en production (plannEDL), sans attendre la refonte | Utilisateur |
+| 2026-12-15 | D8 | **Failles de sécurité corrigées au plus vite** dans l'application en production (plannEDL), sans attendre la refonte. Suivi dans `plannEDL\CLAUDE.md` | Utilisateur |
 | 2026-12-15 | D9 | L'utilisateur (MDNI) devient **administrateur du projet** | Utilisateur |
 | 2026-12-15 | D10 | Dev et tests sur un **jeu de données fictif** fidèle à l'architecture actuelle (identique en production) ; aucune donnée réelle. Les données viennent de **Gescof**, qui offre très peu de mise en forme : le format d'import est une contrainte | Utilisateur |
 
@@ -27,7 +27,6 @@
 | R4 | Gabarits Excel | Un seul gabarit par mois, indépendant de l'année (ou un seul gabarit générique dont le mois et l'année sont écrits par le code), à valider sur les fichiers de référence. |
 | R5 | Cron OVH | Reprendre le mécanisme d'extranet-edl : `cron.php` hors `public`, appelé toutes les heures, qui rattrape les tâches échues. |
 | R6 | Bascule | Recette sur une copie de la base de production faite par l'utilisateur, puis bascule à un moment creux, avec l'ancienne version prête à être remise en place (même base, schéma compatible). |
-| R7 | Correctifs plannEDL | Lot minimal, testé à la main : middleware admin sur les routes d'administration, `is_admin` retiré des données acceptées sauf pour un admin, suppression en `DELETE`, échappement de la fiche d'événement, transaction sur les imports. Sauvegarde `_backups\<date>\` avant chaque fichier. |
 
 ## Questions ouvertes
 

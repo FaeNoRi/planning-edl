@@ -1,61 +1,64 @@
-# Existant : plannEDL (référence fonctionnelle)
+# Existant : ce qu'il faut reconstruire
 
-Relevé du 2026-12-15 sur `C:\laragon\www\plannEDL` (Laravel 10.42, Material Dashboard, Laravel Mix, jQuery/DataTables/Select2 en CDN). Chemins relatifs à ce dossier. Environ 2 700 lignes de PHP, l'essentiel dans `DataImportController`, `DataExportController` et `PreparationController` ; 22 vues Blade.
+Ce document dit **ce que planning-edl doit faire et respecter**, d'après l'application actuelle, plannEDL (`C:\laragon\www\plannEDL`, relevé du 2026-12-15). Il ne suit pas l'état de plannEDL : ses bugs, ses correctifs et ses livraisons sont dans son propre référent (`plannEDL\CLAUDE.md`).
 
-## Utilisateurs
+Comportement de référence : plannEDL **avec ses correctifs de sécurité du 2026-12-15** (droits vérifiés côté serveur). Pour vérifier un comportement précis, lire son code.
 
-Table `users` (19 comptes en local) : l'équipe administrative (`is_admin = 1`) et les intervenants ou formateurs (`is_admin = 0`). Un intervenant est relié à ses sessions par son nom (premier mot de `users.name` = `NomIntervenant`). Depuis la refonte, l'utilisateur (MDNI) est administrateur du projet.
+## Utilisateurs et rôles
 
-## Inventaire fonctionnel (à porter)
+Table `users` : l'équipe administrative (`is_admin = 1`) et les intervenants ou formateurs (`is_admin = 0`). Un formateur est relié à ses sessions par son nom (voir Contraintes héritées). L'utilisateur (MDNI) est administrateur du projet depuis la refonte.
 
-| Module | Routes (plannEDL) | Ce que ça fait | Qui |
-|---|---|---|---|
-| Connexion | `sign-in`, `sign-out`, `verify`, `reset-password` | Connexion par e-mail, mot de passe oublié | tous |
-| Dashboard / calendrier | `dashboard`, `get-events`, `filter-calendar`, `event-calendar` | FullCalendar : sessions Gescof, ajouts, préparations, absences ; filtres intervenant et code produit ; jours fériés (API gouv) ; fiche d'un événement | tous |
-| Ajout au calendrier | `POST link-calendar` | Génère un fichier ICS de l'événement | tous |
-| Ajouts manuels | `ajout/add`, `ajout/update`, `ajout/delete`, `ajout/{id}` | Sessions saisies à la main (table `ajout`) | admin (à confirmer) |
-| Préparations | `preparation`, `preparation/*`, `calcul-preparation` | Créneaux de préparation (table `preparation`), calcul des heures planifiées par semaine face à `contract_hours`, export xlsx | admin (à confirmer) |
-| Gestion des données | `data-management`, `import-gescof`, `import-absences`, `export-data` | Imports CSV par plage de dates, relevé Excel mensuel par intervenant | admin |
-| Utilisateurs | `user-management`, `sign-up`, `user/edit/{id}`, `user/{user}`, `user/suppr/{user}` | Création, modification (rôle, heures de contrat), suppression | admin |
-| Profil | `profile`, `user-profile`, `user-profile/` | Infos personnelles, couleur du thème ; heures de préparation de la semaine et des 3 suivantes | tous |
-| Notifications | planificateur, `app:envoyer-notification-rappel` | Lundi 8 h : rappel des heures de préparation à **tous** les utilisateurs ; après import : vérification du planning envoyée à `User::find(1)` | — |
+## Fonctions à reconstruire
 
-Pages non routées ou cassées (ne pas porter sans décision) : `pages/data/intervenant.blade.php` et `IntervenantController` (table `intervenant` vide), `import.blade.php`, `ajout/create.blade.php`, `/calcul-preparation` (appel sans argument), `WeeklyEmail` (`$user = 1`).
-
-## Sécurité : constats du 2026-12-15 (premier passage, audit complet à faire)
-
-À corriger **en priorité dans plannEDL** (code en production), décision du 2026-12-15 :
-
-| Gravité | Constat | Où |
+| Module | Ce que ça fait | Qui |
 |---|---|---|
-| Critique | Tout utilisateur connecté peut **créer un compte administrateur** : `sign-up` n'a que `auth`, et `is_admin` vient du formulaire | `routes/web.php`, `RegisterController::store` |
-| Critique | Tout utilisateur connecté peut **modifier n'importe quel compte**, rôle compris | `PUT user/{user}`, `RegisterController::update` |
-| Critique | **Suppression de compte en GET** : sans contrôle admin ni CSRF, un simple lien ou une image piégée suffit | `GET user/suppr/{user}`, `UserController::delete` |
-| Haute | Imports (qui **suppriment** une plage de données), export, gestion des utilisateurs, ajouts et préparations : aucune vérification `is_admin` côté serveur, seulement le menu | `routes/web.php`, `sidebar.blade.php:36` |
-| Haute | **XSS stockée possible** : la fiche d'événement est construite en HTML par concaténation, sans échappement de `LibelleStage`, `Observations`, `LieuSession`… (données Gescof), puis renvoyée avec `echo` | `DataImportController::eventCalendar` (`:235-324`) |
-| Haute | Import sans transaction : un CSV invalide laisse la plage de dates vide | `DataImportController.php:91-93` |
-| Moyenne | Fichiers ICS (`public/storage/ics`) et relevés Excel (`public/assets/exports`, noms d'intervenants dans le nom de fichier) **accessibles par URL sans connexion** | `DataImportController.php:339`, `DataExportController.php` |
-| Moyenne | `link-calendar` génère l'ICS à partir de champs cachés du formulaire, que l'utilisateur peut modifier | `DataImportController::linkCalendar` |
-| Moyenne | Mot de passe minimum 5 caractères à la création (8 à la réinitialisation) ; pas de limitation des tentatives de connexion à vérifier | `RegisterController.php:20`, `SessionsController.php` |
-| Basse | `user/edit/{id}` sans `findOrFail` (erreur 500 sur un id inconnu) | `UserController::edit` |
-| À vérifier | `APP_DEBUG` en production, en-têtes de sécurité, version de Laravel 10 (fin du support de sécurité en février 2025) | serveur, `composer.lock` |
+| Connexion | Connexion par e-mail et mot de passe, mot de passe oublié par e-mail | tous |
+| Calendrier (accueil) | Sessions Gescof, ajouts manuels, préparations et absences sur un même calendrier ; filtres par intervenant et par code produit ; jours fériés ; fiche détaillée d'un événement | tous |
+| Ajout à mon agenda | Fichier ICS d'un événement, depuis sa fiche | tous |
+| Ajouts manuels | Sessions saisies à la main, hors Gescof (table `ajout`), jamais touchées par un import | admin |
+| Préparations | Créneaux de préparation (table `preparation`) : page de gestion et export xlsx pour l'admin ; ajout, modification et suppression de **ses propres** préparations depuis le profil pour un formateur | admin, formateur (les siennes) |
+| Calcul des heures de préparation | Heures planifiées par semaine face aux heures du contrat (`users.contract_hours`), sur la semaine en cours et les 3 suivantes, affichées dans le profil | formateur |
+| Imports | Import CSV Gescof et import CSV des absences, chacun sur une plage de dates choisie (`docs/import-export.md`) | admin |
+| Relevé Excel mensuel | Relevé d'un intervenant pour un mois, rempli dans un gabarit xlsx (`docs/import-export.md`) | admin |
+| Utilisateurs | Création, modification (rôle, heures de contrat), suppression | admin |
+| Profil | Coordonnées (nom, e-mail, téléphone, lieu, présentation) | tous |
+| Notifications | Rappel hebdomadaire des heures de préparation (lundi 8 h) ; message « vérifier le planning » après un import Gescof | — |
 
-## Performance : constats du 2026-12-15
+Non repris sans décision : la page intervenants (table `intervenant` vide), le choix de couleur du thème (lié à Material Dashboard ; la colonne `theme_color` reste en base).
 
-- Le dashboard appelle `calendrier.api.gouv.fr` **en direct à chaque affichage** (`DataImportController.php:173`) : lenteur et panne si l'API ne répond pas. À mettre en cache (données annuelles).
-- `::all()` sur des tables entières à chaque page (`import` : 3 777 lignes en local pour 2024 seulement, la production en a davantage) : `DataImportController::index`, `PreparationController`, `UserController::showProfile`.
-- Jointures par nom avec `SUBSTRING_INDEX(name, ' ', 1)` : aucun index possible.
-- `Schema::hasColumn` appelé dans la boucle de chargement des événements (`getFilteredEvents`).
-- Dates en `varchar` : `whereBetween` fonctionne grâce au format `AAAA-MM-JJ`, mais sans index sur `DateSession` / `DateIndispo` / `NomIntervenant`. Index à ajouter (ajout compatible, Invariant 1).
-- jQuery, Bootstrap, DataTables, Font Awesome chargés depuis des CDN ; CSS Material Dashboard complet.
+## Contraintes héritées
 
-## Dette et pièges connus
+Elles viennent de la base partagée et des fichiers Gescof : la nouvelle version doit faire avec.
+- **Schéma** : 5 tables sans migration, `users` et `import` différents de leurs migrations (`docs/schema.md`).
+- **Dates et heures en texte** (`varchar`), format `AAAA-MM-JJ` et `HH:MM`. Les comparaisons de dates marchent grâce à ce format : ne jamais l'altérer.
+- **`Observations` contient des `<br>`** stockés à l'import : à afficher comme des retours à la ligne, tout le reste étant échappé.
+- **Lien utilisateur ↔ intervenant par le nom** : le premier mot de `users.name` = `NomIntervenant`, le deuxième = `PrenomIntervenant`. Les noms composés ne sont pas gérés.
+- **Gabarits Excel** : un fichier par mois et par année, nom reconstruit par le code (« Aout » sans accent) ; seuls ceux de 2024 existent en local.
+- **Cron OVH** : au mieux un passage par heure, à minute fixe. Une tâche « lundi 8 h 00 » ne part que si le passage tombe à 8 h 00 pile.
+- **Volume** : 3 777 sessions Gescof pour la seule année 2024 en local ; la production en a davantage.
 
-- 5 tables sans migration, `users` et `import` divergent des migrations (`docs/schema.md`).
-- Routes `/` et `/dashboard` déclarées deux fois (la première gagne).
-- `components/layout.blade.php:50` charge `assets/js/app.js`, qui n'existe pas.
-- `vite.config.js` et `public/build/` orphelins (le build réel est Laravel Mix).
-- Mois : « Aout » (`DataImportController.php:403`, nom des gabarits) et « Août » (`PreparationController.php:226`).
-- Gabarits Excel présents pour 2024 seulement : aucun relevé possible pour 2025-2026 en local (`docs/import-export.md`).
-- Planificateur `weeklyOn(1, '8:00')` : sur un cron OVH horaire à minute fixe, la tâche ne part que si le passage tombe exactement à 8 h 00 (fonctionnement réel en production à vérifier).
-- `Observations` contient du HTML (`<br>`) stocké à l'import.
+## Exigences tirées des défauts de plannEDL
+
+Défauts relevés le 2026-12-15 dans plannEDL, à ne pas reproduire. Certaines rejoignent les Invariants de `CLAUDE.md`.
+
+**Sécurité**
+- Tout droit se vérifie côté serveur (middleware ou Policy), jamais seulement par le menu ; le rôle ne vient jamais d'un formulaire envoyé par un non-admin.
+- Aucune action destructive en GET ; protection CSRF partout.
+- Un formateur n'agit que sur ses propres données.
+- Toute donnée affichée est échappée : les données Gescof ne sont pas fiables. Pas de HTML construit dans un contrôleur.
+- Fichiers générés (ICS, relevés) servis par une route authentifiée, jamais écrits dans `public/`.
+- Un ICS est construit côté serveur à partir de l'événement, pas à partir de champs renvoyés par le navigateur.
+- Import : suppression de la plage et import dans une même transaction.
+- Mots de passe : 8 caractères minimum ; tentatives de connexion et de « mot de passe oublié » limitées.
+- `APP_DEBUG` désactivé en production, en-têtes de sécurité (CSP), dépendances maintenues.
+
+**Performance**
+- Jours fériés mis en cache, pas d'appel d'API à chaque affichage.
+- Aucun chargement de table entière : requêtes limitées à la période affichée, pagination côté serveur.
+- Index sur `DateSession`, `DateIndispo` et `NomIntervenant` (ajout compatible).
+- Aucune vérification de schéma (`Schema::hasColumn`) pendant une requête.
+- Aucune ressource par CDN ; front compilé par Vite.
+
+**Exploitation**
+- Aucun identifiant en dur (plannEDL envoie la notification d'import à l'utilisateur n° 1) : destinataires choisis par rôle ou par réglage.
+- Orthographe des mois unique dans tout le code.

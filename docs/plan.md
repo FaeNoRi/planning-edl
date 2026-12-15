@@ -1,21 +1,10 @@
 # Plan de refonte
 
-Établi le 2026-12-15. Chaque phase se termine par une vérification ; on ne passe pas à la suivante sans elle. Ordre des modules choisi pour livrer d'abord ce qui protège les données.
-
-## Phase 0 : correctifs de sécurité urgents dans plannEDL (priorité, D8)
-
-Dans `C:\laragon\www\plannEDL`, sans Git : sauvegarde `_backups\<date>\` avant chaque fichier, puis liste des fichiers modifiés pour la livraison FTP.
-- Middleware admin sur `sign-up`, `user/*`, `user-management`, imports, export (et ajouts/préparations selon la question ouverte 5).
-- `is_admin` et `contract_hours` acceptés seulement d'un admin ; suppression de compte en `DELETE` avec CSRF.
-- Fiche d'événement : échappement des champs (garder les `<br>` d'`Observations`).
-- Transaction autour de la suppression de plage + import.
-- Vérification manuelle sur `plannedl.test` (comptes admin et non admin). Pas de `php artisan test` (il tourne sur la vraie base).
-
-Livrable : liste de fichiers + LISEZMOI pour l'envoi FTP par l'utilisateur.
+Établi le 2026-12-15. Les correctifs de sécurité urgents de l'application actuelle sont suivis dans `plannEDL\CLAUDE.md`, pas ici. Chaque phase se termine par une vérification ; on ne passe pas à la suivante sans elle. Ordre des modules choisi pour livrer d'abord ce qui protège les données.
 
 ## Phase 1 : socle de planning-edl
 
-1. Squelette Laravel 13 (dossier temporaire, puis déplacement, voir `CLAUDE.md`), `git init`, premier commit.
+1. Squelette Laravel 13 créé dans un dossier temporaire, puis copié dans le dépôt existant (voir `CLAUDE.md`) ; commit.
 2. Breeze Blade, Tailwind v3, Vite, Pint, PHPUnit ; CSP et en-têtes de sécurité repris d'extranet-edl.
 3. Bases `planning_edl` (dev) et `planning_edl_test` créées depuis la structure de `plannedl` ; migration socle (R2) ; `schema:dump`.
 4. Modèles sur les tables existantes (casts au format exact, `docs/schema.md`).

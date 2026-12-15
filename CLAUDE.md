@@ -2,13 +2,12 @@
 
 Planning des intervenants de l'**École des Langues Grand Calais** (EDL) : imports Gescof, absences, préparations, ajouts manuels, calendrier, relevé Excel mensuel. Utilisé au quotidien par l'équipe administrative et les intervenants de l'EDL.
 
-**Refonte complète de plannEDL** (`C:\laragon\www\plannEDL`, Laravel 10 + Material Dashboard, en production). L'ancien dossier est **archivé tel quel** : il sert de référence fonctionnelle et ne reçoit que les correctifs de sécurité urgents (voir Statut). Le nouveau projet reprend **la même base de données** (schéma compatible, voir Invariants) : la bascule doit être transparente pour les utilisateurs et réversible à tout moment.
+**Refonte complète de plannEDL** (`C:\laragon\www\plannEDL`, Laravel 10 + Material Dashboard, en production). L'ancien dossier est **archivé** : il sert de référence fonctionnelle, et son suivi (correctifs, livraisons) reste dans son propre référent, `plannEDL\CLAUDE.md`. Le nouveau projet reprend **la même base de données** (schéma compatible, voir Invariants) : la bascule doit être transparente pour les utilisateurs et réversible à tout moment.
 
 ## Statut (5 lignes au plus ; le détail daté va dans `docs/journal.md`)
 
-- **Cadrage terminé le 2026-12-15** (`docs/decisions.md`). Aucun code : le dossier ne contient que la documentation.
-- **Priorité (phase 0)** : correctifs de sécurité urgents dans **plannEDL** (code en production), voir `docs/existant.md` § Sécurité. Exception assumée à l'archivage : sauvegarde `_backups\<date>\` avant chaque fichier modifié.
-- **Ensuite** : phase 1 (Git, squelette Laravel 13, base de dev + base de test, jeu de données fictif), puis portage module par module (`docs/plan.md`).
+- **Cadrage terminé le 2026-12-15** (`docs/decisions.md`). Dépôt : https://github.com/FaeNoRi/planning-edl (`main`). Aucun code : documentation seulement.
+- **Prochaine étape** : phase 1 (squelette Laravel 13, base de dev + base de test, jeu de données fictif), puis portage module par module (`docs/plan.md`).
 - **Ouvert** : questions de `docs/decisions.md` § Questions ouvertes (domaine, cron OVH, gabarits Excel).
 
 ## Pile cible (décidée le 2026-12-15)
@@ -33,7 +32,7 @@ npm run build             # après tout ajout de classes Tailwind
 PHP84 artisan serve --port=8124
 ```
 
-⚠ **Création du squelette** : `composer create-project` et `laravel new` exigent un dossier vide. Créer le squelette dans un dossier temporaire, puis y déplacer `CLAUDE.md` et `docs/` (ou l'inverse), avant `git init`.
+⚠ **Création du squelette** : `composer create-project` et `laravel new` exigent un dossier vide. Le dépôt Git existe déjà : créer le squelette dans un dossier temporaire, puis copier son contenu dans `planning-edl` (sans écraser `CLAUDE.md`, `docs/`, `.gitignore` ni `.gitattributes`, à fusionner à la main).
 
 ## Bases de données
 
@@ -80,7 +79,7 @@ Le projet n'est **pas encore dans le dispositif d'agents** : travail direct par 
 |---|---|---|
 | `docs/decisions.md` | Décisions actées (datées) et questions ouvertes | Avant toute décision technique ou fonctionnelle |
 | `docs/plan.md` | Plan de refonte en phases, critères de bascule | Pour savoir quoi faire ensuite |
-| `docs/existant.md` | Inventaire fonctionnel de plannEDL, failles et problèmes de performance relevés, code cassé | Avant de porter un module ou de corriger plannEDL |
+| `docs/existant.md` | Fonctions à reconstruire, contraintes héritées de la base et de Gescof, exigences tirées des défauts de plannEDL | Avant de porter un module |
 | `docs/schema.md` | Schéma réel de la base (identique en production) | Avant tout modèle, requête, migration, seeder ou test |
 | `docs/import-export.md` | Format CSV Gescof, import absences, gabarits et relevé Excel | Avant de toucher aux imports, exports ou gabarits |
 | `docs/journal.md` | Historique daté | Pour savoir ce qui a été fait et quand |
