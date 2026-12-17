@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon profil · PlannEDL (maquette)</title>
+<!--
+  MAQUETTE 3 · planning-edl · « Mon profil » vu par une formatrice (is_admin = 0)
+  Reprend la page profil de plannEDL :
+  • heures de la semaine en cours et des 3 suivantes : heures au contrat (users.contract_hours)
+    moins tout ce qui est planifié (sessions Gescof + ajouts + préparations), règle de PreparationController::calculPreparation ;
+  • ses propres préparations : ajouter, copier, modifier, supprimer ; semaine en cours non modifiable ;
+  • coordonnées (nom, e-mail, téléphone, lieu, présentation). Le choix de couleur du thème disparaît.
+  Repère visuel repris de la page « Offre privée » : une case par heure du contrat, plus c'est rempli, plus c'est planifié.
+  Données fictives.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&amp;display=swap">
+<link rel="stylesheet" href="assets/charte.css">
+<style>
+/* ---------- Bandeau : simple en-tête (le compte est déjà affiché en bas du menu) ---------- */
+.band--me{padding-bottom:168px}
+/* Onglets : grandes bulles avec icône, une couleur de la charte chacune */
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-top:var(--s6);max-width:960px}
+.tabs button{display:flex;align-items:center;gap:14px;min-height:72px;padding:12px 20px 12px 12px;border:2px solid rgba(255,255,255,.45);border-radius:var(--r-bubble);background:rgba(255,255,255,.1);color:#fff;text-align:left;cursor:pointer;transition:transform .3s var(--ease),background .3s var(--ease),box-shadow .3s var(--ease)}
+.tabs button:hover{transform:translateY(-3px);background:rgba(255,255,255,.2);border-color:#fff}
+.tabs__ic{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:var(--c);color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.9)}
+.tabs__ic svg{width:24px;height:24px}
+.tabs__t b{display:block;font-size:19px;line-height:1.1}
+.tabs__t small{display:block;margin-top:2px;font-size:12px;font-weight:700;opacity:.85}
+.tabs button[aria-selected="true"]{background:#fff;border-color:#fff;color:var(--blue);box-shadow:0 0 0 3px var(--c),0 16px 28px -14px rgba(0,0,0,.55);transform:translateY(-3px)}
+.tabs button[aria-selected="true"] .tabs__t small{color:var(--grey);opacity:1}
+.tabpanel{padding-bottom:var(--s6)}
+.tabpanel[hidden]{display:none}
+
+/* ---------- Semaines ---------- */
+.weeks-head{position:relative;z-index:2;margin-top:-148px;display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s2);flex-wrap:wrap;color:#fff}
+.weeks-head h2{font-size:var(--fs-title)}
+.weeks-head p{font-size:14px;opacity:.9}
+.weeks{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3);margin-top:var(--s3);align-items:start}
+.wk{position:relative;display:flex;flex-direction:column;padding:var(--s2) var(--s2) var(--s3);background:#fff;border-radius:var(--r-card);box-shadow:0 0 0 2px var(--acc),0 24px 48px -30px rgba(21,108,150,.55)}
+.wk__top{display:flex;align-items:center;justify-content:space-between;gap:var(--s1)}
+.wk__top h3{font-size:18px;color:var(--blue);line-height:1.15}
+.wk__top h3 small{display:block;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--grey)}
+.lock{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--bg);font-size:12px;font-weight:700}
+.lock svg{width:14px;height:14px}
+.add{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 8px 16px -8px rgba(21,108,150,.9)}
+.add svg{width:20px;height:20px}
+/* une case = une heure du contrat */
+.hrs{display:flex;flex-wrap:wrap;align-self:flex-start;max-width:min(100%,calc(12 * 13px + 11 * 4px + 24px));gap:4px;margin-top:var(--s2);padding:10px 12px;border-radius:var(--r-bubble);background:rgba(var(--acc-rgb),.1)}
+.hrs i{flex:none;width:13px;height:13px;border-radius:4px 4px 4px 1px;background:#fff;box-shadow:inset 0 0 0 2px rgba(87,87,86,.25)}
+.hrs .s{background:var(--blue);box-shadow:none}
+.hrs .p{background:var(--teal);box-shadow:none}
+.hrs .h{background:linear-gradient(90deg,var(--teal) 50%,#fff 50%);box-shadow:inset 0 0 0 2px rgba(87,87,86,.25)}
+.hrs .x{background:var(--pink);box-shadow:none}
+.hrs .x::after{content:"";display:block}
+.verdict{display:flex;align-items:center;gap:12px;margin-top:var(--s2)}
+.verdict b{font-family:var(--abel);font-size:26px;line-height:1;color:var(--acc-dk)}
+.verdict span{font-size:13px;font-weight:700;line-height:1.3}
+.split{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:12px;font-weight:700}
+.split li{color:var(--grey);display:flex;align-items:center;gap:6px;padding:2px 10px 2px 6px;border-radius:999px;background:var(--bg)}
+.split i{width:12px;height:12px;border-radius:4px 4px 4px 1px;background:var(--c)}
+.preps{display:grid;gap:8px;margin-top:var(--s2);padding-top:var(--s2);border-top:2px solid var(--line)}
+.preps .lbl{margin-bottom:0}
+.prep{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:14px 14px 14px 4px;background:#fff;box-shadow:inset 0 0 0 2px rgba(49,183,188,.5);border-left:4px solid var(--teal)}
+.prep p{flex:1;min-width:0;font-size:13px;line-height:1.3}
+.prep p b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prep .ops{gap:2px}
+.prep .ico{width:30px;height:30px}
+.prep .ico svg{width:15px;height:15px}
+.prep--locked{box-shadow:inset 0 0 0 2px rgba(87,87,86,.15);border-left-color:#b5b5b4}
+.empty{padding:12px;border-radius:14px 14px 14px 4px;border:2px dashed var(--line);font-size:13px;font-weight:700;text-align:center}
+
+/* bulle « Ajouter une préparation » ancrée au bouton + */
+.pop{position:absolute;z-index:10;top:56px;right:-12px;width:340px;padding:0 var(--s3) var(--s3);background:#fff;border-radius:var(--r-card) 8px var(--r-card) var(--r-card);box-shadow:0 0 0 2px var(--blue),0 32px 56px -20px rgba(21,108,150,.6)}
+.pop::before{content:"";position:absolute;right:22px;top:-10px;width:18px;height:18px;background:#e8f0f5;box-shadow:-2px -2px 0 0 var(--blue);transform:rotate(45deg)}
+.pop__top{display:flex;align-items:center;justify-content:space-between;margin:0 calc(var(--s3) * -1) var(--s2);padding:var(--s2) var(--s3);border-radius:var(--r-card) 8px 0 0;background:#e8f0f5}
+.pop__top h4{font-size:18px;color:var(--blue)}
+.pop form{display:grid;gap:12px;--acc-rgb:21,108,150;--acc-dk:var(--blue)}
+.three{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.three .field:first-child{grid-column:1/-1}
+.hint{font-size:12px;font-weight:700;color:var(--pink-dk)}
+.close{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:#fff;color:var(--blue);cursor:pointer}
+.close svg{width:18px;height:18px}
+.pop .btn{min-height:48px}
+
+/* ---------- Coordonnées ---------- */
+.two{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--s3);margin-top:var(--s3);align-items:start}
+.soon{position:relative;z-index:2;margin-top:var(--s3);padding:var(--s5) var(--s3);text-align:center}
+.soon__ic{display:grid;place-items:center;width:72px;height:72px;margin:0 auto var(--s2);border-radius:50%;background:rgba(21,108,150,.1);color:var(--blue)}
+.soon__ic svg{width:34px;height:34px}
+.soon h3{font-size:20px;color:var(--blue)}
+.soon p{margin-top:4px}
+.box{padding:var(--s3);background:#fff;border-radius:var(--r-card);box-shadow:0 0 0 1.5px var(--line),0 24px 48px -32px rgba(21,108,150,.5)}
+.box h2{font-size:var(--fs-title);color:var(--blue)}
+.box>p{margin-top:4px;font-size:14px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin-top:var(--s3);--acc-rgb:21,108,150;--acc-dk:var(--blue)}
+.form .full{grid-column:1/-1}
+.form textarea{width:100%;min-height:104px;padding:12px 14px;border:2px solid rgba(21,108,150,.45);border-radius:14px;font:inherit;font-size:14px;font-weight:500;resize:vertical}
+.field input[readonly]{background:var(--bg);border-style:dashed;color:#6b6b6a}
+.field small{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#7a7a79}
+.form .btn{grid-column:1/-1;justify-self:end;width:min(100%,320px)}
+.new{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--yellow);color:#3b3b3a;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:800;letter-spacing:0;vertical-align:middle;text-transform:none}
+
+@media(max-width:1400px){.weeks{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.weeks{grid-template-columns:minmax(0,1fr)}.tabs{gap:8px}.tabs button{flex-direction:column;justify-content:center;gap:6px;min-height:0;padding:10px 6px;text-align:center}.tabs__ic{width:36px;height:36px}.tabs__ic svg{width:18px;height:18px}.tabs__t b{font-size:15px}.tabs__t small{display:none}.pop{right:0;width:min(340px,100%)}.form{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== MENU (formatrice : pas de partie Administration) ===================== -->
+  <aside class="side" aria-label="Menu principal">
+    <a class="tab" href="#" aria-label="PlannEDL · accueil"><img src="assets/logo-edl.svg" alt="" width="300" height="158"></a>
+    <p class="app-name abel">PlannEDL</p>
+    <nav class="nav" aria-label="Navigation">
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Calendrier</span></a>
+      <a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Mon profil</span></a>
+    </nav>
+    <div class="me">
+      <span class="avatar" aria-hidden="true">LB</span>
+      <p><b>Lucie BERNARD</b><small>Formatrice</small></p>
+      <a href="#" aria-label="Se déconnecter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg></a>
+    </div>
+  </aside>
+
+  <!-- ===================== CONTENU ===================== -->
+  <div class="main">
+    <header class="band band--me">
+      <div class="wrap">
+        <h1>Mon profil</h1>
+        <div class="tabs" role="tablist" aria-label="Sections du profil">
+          <button type="button" role="tab" id="tab-heures" aria-controls="heures" aria-selected="true" style="--c:var(--teal)"><span class="tabs__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="tabs__t"><b class="abel">Mes heures</b><small>Semaines et préparations</small></span></button>
+          <button type="button" role="tab" id="tab-coord" aria-controls="coordonnees" aria-selected="false" tabindex="-1" style="--c:var(--pink)"><span class="tabs__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2M15 10h3M15 13h3"/></svg></span><span class="tabs__t"><b class="abel">Mes coordonnées</b><small>Contact et mot de passe</small></span></button>
+          <button type="button" role="tab" id="tab-param" aria-controls="parametres" aria-selected="false" tabindex="-1" style="--c:var(--yellow)"><span class="tabs__ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="tabs__t"><b class="abel">Paramètres</b><small>Préférences du site</small></span></button>
+        </div>
+      </div>
+      <svg class="wave" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C220 70 420 4 700 30s520 36 740 6V64H0Z"/></svg>
+    </header>
+
+    <div class="wrap">
+      <!-- ============ HEURES PAR SEMAINE ============ -->
+      <section id="heures" class="tabpanel" role="tabpanel" aria-labelledby="tab-heures">
+        <div class="weeks-head">
+          <div>
+            <h2 id="t-heures" class="abel">Mes heures, semaine par semaine</h2>
+            <p>Sessions, ajouts et préparations comparés à vos 35 h de contrat.</p>
+          </div>
+          <ul class="split" aria-label="Légende" style="color:var(--grey)">
+            <li style="--c:var(--blue)"><i></i>Sessions</li>
+            <li style="--c:var(--teal)"><i></i>Préparations</li>
+            <li style="--c:#fff"><i style="box-shadow:inset 0 0 0 2px rgba(87,87,86,.3)"></i>À planifier</li>
+            <li style="--c:var(--pink)"><i></i>En trop</li>
+          </ul>
+        </div>
+
+        <div class="weeks">
+          <!-- Semaine en cours : verrouillée -->
+          <article class="wk" style="--acc:var(--yellow);--acc-dk:var(--yellow-dk);--acc-rgb:240,190,0">
+            <div class="wk__top">
+              <h3 class="abel"><small>En cours</small>Semaine du 14 déc.</h3>
+              <span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Verrouillée</span>
+            </div>
+            <div class="hrs" role="img" aria-label="24 heures de sessions, 9 heures de préparation, 2 heures à planifier"><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i></i><i></i></div>
+            <p class="verdict"><b>2 h</b><span>restent à planifier<br>cette semaine</span></p>
+            <div class="preps">
+              <span class="lbl">Mes préparations</span>
+              <div class="prep prep--locked"><p><b>Préparation conversation</b>lun. 14 déc. · 09:00 – 12:00</p></div>
+              <div class="prep prep--locked"><p><b>Préparation B1 · évaluations</b>mar. 15 déc. · 13:30 – 16:30</p></div>
+              <div class="prep prep--locked"><p><b>Préparation supports A2</b>jeu. 17 déc. · 14:00 – 17:00</p></div>
+            </div>
+          </article>
+
+          <!-- Semaine +1 -->
+          <article class="wk" style="--acc:var(--yellow);--acc-dk:var(--yellow-dk);--acc-rgb:240,190,0">
+            <div class="wk__top">
+              <h3 class="abel"><small>Semaine prochaine</small>Semaine du 21 déc.</h3>
+              <button class="add" type="button" aria-label="Ajouter une préparation, semaine du 21 décembre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+            <div class="hrs" role="img" aria-label="20 heures de sessions, 1 heure et demie de préparation, 13 heures et demie à planifier"><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="p"></i><i class="h"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="verdict"><b>13 h 30</b><span>restent à planifier</span></p>
+            <div class="preps">
+              <span class="lbl">Mes préparations</span>
+              <div class="prep"><p><b>Préparation conversation</b>mer. 23 déc. · 13:30 – 15:00</p>
+                <div class="ops">
+                  <button class="ico" type="button" aria-label="Copier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+                  <button class="ico" type="button" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg></button>
+                  <button class="ico ico--del" type="button" aria-label="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Semaine +2 : bulle d'ajout ouverte -->
+          <article class="wk" style="--acc:var(--teal);--acc-dk:var(--teal-dk);--acc-rgb:49,183,188">
+            <div class="wk__top">
+              <h3 class="abel"><small>Dans 2 semaines</small>Semaine du 28 déc.</h3>
+              <button class="add" type="button" aria-expanded="true" aria-label="Ajouter une préparation, semaine du 28 décembre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+            <div class="hrs" role="img" aria-label="27 heures de sessions, 8 heures de préparation, semaine complète"><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i></div>
+            <p class="verdict"><b>Complète</b><span>toutes les heures<br>sont planifiées</span></p>
+            <div class="preps">
+              <span class="lbl">Mes préparations</span>
+              <div class="prep"><p><b>Préparation programme janvier</b>lun. 28 déc. · 09:00 – 13:00</p>
+                <div class="ops">
+                  <button class="ico" type="button" aria-label="Copier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+                  <button class="ico" type="button" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg></button>
+                  <button class="ico ico--del" type="button" aria-label="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+                </div>
+              </div>
+              <div class="prep"><p><b>Préparation supports A2</b>mar. 29 déc. · 09:00 – 13:00</p>
+                <div class="ops">
+                  <button class="ico" type="button" aria-label="Copier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+                  <button class="ico" type="button" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg></button>
+                  <button class="ico ico--del" type="button" aria-label="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pop" role="dialog" aria-labelledby="t-add">
+              <div class="pop__top">
+                <h4 id="t-add" class="abel">Ajouter une préparation</h4>
+                <button class="close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+              </div>
+              <form>
+                <div class="three">
+                  <label class="field"><span class="lbl">Date</span><input type="date" value="2026-12-30"></label>
+                  <label class="field"><span class="lbl">Début</span><input type="time" value="09:00"></label>
+                  <label class="field"><span class="lbl">Fin</span><input type="time" value="11:00"></label>
+                </div>
+                <label class="field"><span class="lbl">Code produit</span>
+                  <select><option>ANG-ADU-B1</option><option>ANG-ADU-A2</option></select>
+                </label>
+                <label class="field"><span class="lbl">Libellé</span><input type="text" value="Heures Préparation - BERNARD Lucie"></label>
+                <p class="hint">Cette semaine passerait à 2 h en trop.</p>
+                <button class="btn" type="button" style="--btn:var(--blue)"><span>Ajouter</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+              </form>
+            </div>
+          </article>
+
+          <!-- Semaine +3 : dépassement -->
+          <article class="wk" style="--acc:var(--pink);--acc-dk:var(--pink-dk);--acc-rgb:231,29,115">
+            <div class="wk__top">
+              <h3 class="abel"><small>Dans 3 semaines</small>Semaine du 4 janv.</h3>
+              <button class="add" type="button" aria-label="Ajouter une préparation, semaine du 4 janvier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+            <div class="hrs" role="img" aria-label="30 heures de sessions, 6 heures de préparation, 1 heure en trop"><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="s"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="p"></i><i class="x"></i></div>
+            <p class="verdict"><b>+1 h</b><span>heure supplémentaire<br>planifiée</span></p>
+            <div class="preps">
+              <span class="lbl">Mes préparations</span>
+              <div class="prep"><p><b>Préparation rentrée A2</b>lun. 4 janv. · 09:00 – 12:00</p>
+                <div class="ops">
+                  <button class="ico" type="button" aria-label="Copier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+                  <button class="ico" type="button" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg></button>
+                  <button class="ico ico--del" type="button" aria-label="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+                </div>
+              </div>
+              <div class="prep"><p><b>Préparation rentrée B1</b>mar. 5 janv. · 14:00 – 17:00</p>
+                <div class="ops">
+                  <button class="ico" type="button" aria-label="Copier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+                  <button class="ico" type="button" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg></button>
+                  <button class="ico ico--del" type="button" aria-label="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ COORDONNÉES ============ -->
+      <section id="coordonnees" class="tabpanel" role="tabpanel" aria-labelledby="tab-coord" hidden>
+      <div class="weeks-head">
+        <div>
+          <h2 class="abel">Mes coordonnées</h2>
+          <p>Vos informations de contact et votre mot de passe.</p>
+        </div>
+      </div>
+      <div class="two">
+        <section class="box" aria-labelledby="t-coord">
+          <h2 id="t-coord" class="abel">Mes informations</h2>
+          <p>Visibles par l'équipe administrative de l'EDL.</p>
+          <form class="form">
+            <label class="field"><span class="lbl">Nom Prénom</span><input type="text" value="BERNARD Lucie" readonly><small>Relie vos sessions Gescof : modifiable par l'administration.</small></label>
+            <label class="field"><span class="lbl">Adresse e-mail</span><input type="email" value="lucie.bernard@exemple.fr"></label>
+            <label class="field"><span class="lbl">Téléphone</span><input type="tel" value="06 00 00 00 00"></label>
+            <label class="field"><span class="lbl">Lieu</span><input type="text" value="Calais"></label>
+            <label class="field full"><span class="lbl">Présentation</span><textarea>Formatrice d'anglais (adultes, B1-B2) et de conversation.</textarea></label>
+            <button class="btn" type="button" style="--btn:var(--blue)"><span>Enregistrer</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+        </section>
+
+        <section class="box" aria-labelledby="t-mdp">
+          <h2 id="t-mdp" class="abel">Mot de passe <span class="new">nouveau</span></h2>
+          <p>Aujourd'hui, seul « mot de passe oublié » permet de le changer.</p>
+          <form class="form" style="grid-template-columns:minmax(0,1fr)">
+            <label class="field"><span class="lbl">Mot de passe actuel</span><input type="password" autocomplete="current-password"></label>
+            <label class="field"><span class="lbl">Nouveau mot de passe</span><input type="password"><small>8 caractères au moins.</small></label>
+            <label class="field"><span class="lbl">Confirmation</span><input type="password"></label>
+            <button class="btn" type="button" style="--btn:var(--blue)"><span>Changer le mot de passe</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+        </section>
+      </div>
+      </section>
+
+      <!-- ============ PARAMÈTRES (à compléter plus tard) ============ -->
+      <section id="parametres" class="tabpanel" role="tabpanel" aria-labelledby="tab-param" hidden>
+        <div class="weeks-head">
+          <div>
+            <h2 class="abel">Paramètres</h2>
+            <p>Vos préférences pour le planning.</p>
+          </div>
+        </div>
+        <div class="box soon">
+          <span class="soon__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></span>
+          <h3 class="abel">Aucun paramètre pour l'instant</h3>
+          <p>Les préférences du site viendront s'ajouter ici.</p>
+        </div>
+      </section>
+
+      <p class="foot">Maquette 3 · planning-edl · données fictives</p>
+    </div>
+  </div>
+</div>
+<script>
+/* Maquette : bascule des onglets. Dans l'application, même comportement en Alpine (CSP stricte, pas de script en ligne). */
+const tabs=[...document.querySelectorAll('[role="tab"]')];
+function show(t){tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on});}
+tabs.forEach((b,k)=>{b.addEventListener('click',()=>show(b));b.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=tabs[(k+d+tabs.length)%tabs.length];n.focus();show(n);}});});
+</script>
+</body>
+</html>

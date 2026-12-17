@@ -26,6 +26,22 @@ Points à corriger lors du portage (sans changer le résultat pour l'utilisateur
 - Gabarit absent → exception, renvoi JSON 500 « Une erreur est survenue » (`:277-279`). Donc aucun export possible pour 2025 et 2026.
 - Fichiers générés dans `public/assets/exports/` (accessibles par URL, noms contenant des noms d'intervenants).
 
+## Analyse des gabarits (2026-12-17)
+
+Comparaison des 12 gabarits 2024 de plannEDL (`public/assets/files/`), en lecture seule.
+
+- **Structure commune** : feuille unique `A1:AM82`. Ligne 5 : nom (`D5`), heures au contrat (`AA5`), mois (`AH5`). Ligne 9 : numéros de semaine ; ligne 10 : Lu…Di ; ligne 11 : numéro du jour ; lignes 12 à 16 : heures normales, supplémentaires, absences, motif ; lignes 17 à 19 : contrôles. Lignes 21 à 55 : répartition des préparations par code (OP, POL-VILLE, FPC, CLSH, ES, GENERAL), total en colonne `AL`. Lignes 56 à 70 : totaux, dont absences par motif (`SUMIF` sur CP, RC, CHP, MAL, JF, CS, CE, CSS). Ligne 72 : remarques.
+- **Ce qui change d'un mois à l'autre** : uniquement le mois (ligne 5), les numéros de semaine (ligne 9) et les jours (ligne 11). Janvier/février : 38 cellules différentes, toutes sur ces lignes, même fusion de cellules. Tout le reste (libellés, codes, formules, mise en page) est identique.
+- **Seule variante de structure** : les mois sur **6 semaines** (septembre et décembre 2024) ont 7 colonnes de plus ; la colonne TOTAL et les formules sont décalées (178 fusions au lieu de 160).
+- Conséquence : deux modèles suffisent, le reste se calcule (`docs/decisions.md` R4 et R7).
+
+Défauts relevés, à confirmer par un test sur le jeu fictif avant correction :
+
+- **Mois de 6 semaines** : `DataExportController.php` ne parcourt les colonnes de jours que jusqu'à `AM` (`while ($colDay != 'AM')`) ; les jours de la 6e semaine (ex. 30 septembre, 30-31 décembre 2024) ne seraient jamais remplis.
+- **Rapprochement des codes par `str_contains`** sur la colonne A (lignes 23 à 55) : un code court peut remplir plusieurs lignes (« ES » est contenu dans ES-OP, ES-FPC, ES-CLSH, AN-ES), et un code sans ligne correspondante est perdu sans avertissement.
+- **Motifs d'absence** : seuls « congés »/« congés payés » → CP et « repos »/« repos compensateur » → RC sont traduits ; tout autre motif est écrit tel quel et n'est compté par les `SUMIF` que s'il est exactement l'un des codes attendus.
+- **Gabarits** : la ligne « BUS CONNECT'IN » (33) n'a pas de formule de total ; « FROMATION PROFESSIONNELLE CONTINUE » (ligne 35).
+
 ## Export préparation (`POST preparation/export`)
 
 - `PreparationController.php` : export xlsx des préparations (maatwebsite/excel).

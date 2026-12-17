@@ -24,7 +24,8 @@
 | R1 | Base de test | MySQL `planning_edl_test` reconstruite depuis le schéma de référence (`schema:dump`), `RefreshDatabase` autorisé sur cette base seulement. Pas de SQLite (requêtes et types MySQL). |
 | R2 | Migrations | Migration « socle » fidèle à `docs/schema.md`, qui ne crée une table que si elle n'existe pas ; en production, la première livraison l'inscrit dans `migrations` sans rien recréer. Ensuite, migrations additives uniquement. |
 | R3 | Lien utilisateur ↔ intervenant | Garder la jointure par nom au départ (isolée dans un scope) ; plus tard, colonne nullable ajoutée (ex. `users.nom_intervenant`) remplie par l'admin, sans toucher aux données importées. |
-| R4 | Gabarits Excel | Un seul gabarit par mois, indépendant de l'année (ou un seul gabarit générique dont le mois et l'année sont écrits par le code), à valider sur les fichiers de référence. |
+| R4 | Gabarits Excel | **Deux modèles fixes**, « 5 semaines » et « 6 semaines », indépendants du mois et de l'année : le code écrit le mois, l'année, les numéros de semaine et les jours (analyse du 2026-12-17, `docs/import-export.md` § Analyse des gabarits). Plus aucun gabarit à préparer chaque année. Résultat à valider sur les fichiers de référence (Invariant 5). |
+| R7 | Relevé sans intervention | En plus de R4, **à valider par l'utilisateur** car le contenu du relevé change (Invariant 5) : jours fériés reportés en « JF » (calcul local, Pâques compris, sans API), week-ends et jours hors mois grisés ; contrôle avant génération (code produit sans ligne dans le relevé, motif d'absence inconnu, intervenant sans compte, semaine au-delà du contrat) ; génération groupée de tous les intervenants du mois (ZIP), éventuellement automatique le 1er du mois avec e-mail à l'administration ; correction des erreurs relevées dans l'existant. |
 | R5 | Cron OVH | Reprendre le mécanisme d'extranet-edl : `cron.php` hors `public`, appelé toutes les heures, qui rattrape les tâches échues. |
 | R6 | Bascule | Recette sur une copie de la base de production faite par l'utilisateur, puis bascule à un moment creux, avec l'ancienne version prête à être remise en place (même base, schéma compatible). |
 
@@ -32,7 +33,7 @@
 
 1. **Domaine et emplacement** : l'adresse actuelle de plannEDL ? La nouvelle version la reprend-elle (remplacement des fichiers) ou passe-t-elle par un sous-domaine de recette avant bascule ?
 2. **Cron OVH** : fréquence possible sur cette offre, script appelé aujourd'hui (`cron.php` ?) et version de PHP choisie dans la tâche. Le rappel du lundi 8 h part-il vraiment ?
-3. **Gabarits Excel 2025-2026** : existent-ils en production ? Qui les fournit ? Quelles différences d'une année à l'autre ?
+3. **Gabarits Excel 2025-2026** : existent-ils en production ? Qui les fournit ? (Différences entre mois établies le 2026-12-17 : seules les lignes 5, 9 et 11 changent, voir R4.) Valider R7 avec la personne qui exploite les relevés : jours fériés, contrôles, génération groupée, corrections (ligne « BUS CONNECT'IN » sans total, « FROMATION »).
 4. **Copie de la base de production** pour la recette (structure + données) : quand et comment (phpMyAdmin, par l'utilisateur) ? Et la table `migrations` est-elle vide en production aussi ?
 5. **Droits des intervenants** : un intervenant (`is_admin = 0`) peut-il aujourd'hui créer des ajouts et des préparations, ou seulement consulter ? Que doit-il voir (tout le planning ou le sien) ?
 6. **Format des CSV Gescof** : un export Gescof anonymisé (ou la liste exacte des colonnes et un exemple de ligne) pour construire le jeu fictif et les tests d'import.

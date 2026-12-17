@@ -22,3 +22,6 @@ yarn-error.log
 /.zed
 /_livraisons
 /_backups
+
+# Police commerciale de la charte EDL (maquettes) : hors dépôt
+docs/maquettes/assets/*.ttf

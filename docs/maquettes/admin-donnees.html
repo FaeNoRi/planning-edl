@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestion des données · PlannEDL (maquette)</title>
+<!--
+  MAQUETTE 1 · planning-edl · page admin « Gestion des données » (imports, relevé mensuel, ajouts manuels)
+  Direction artistique reprise de la page « Offre privée » 2026 de l'EDL :
+  • couleurs de la charte : bleu #156c96, turquoise #31b7bc, rose #e71d73, jaune #f0be00, gris #575756, violet #aa1e82 ;
+  • Montserrat 500/700/800 pour le texte, Abel Pro Bold en capitales pour titres, étiquettes et boutons ;
+  • formes : bandeau bleu terminé par une vague, logo sur un onglet blanc, cartes à 28 px de rayon,
+    « bulles » 28/28/28/8, pastilles arrondies, puces en goutte ;
+  • espacements en multiples de 8 px, focus clavier jaune.
+  Données entièrement fictives. Maquette statique : Google Fonts ici, police auto-hébergée dans l'application.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&amp;display=swap">
+<link rel="stylesheet" href="assets/charte.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== MENU ===================== -->
+  <aside class="side" aria-label="Menu principal">
+    <a class="tab" href="#" aria-label="PlannEDL · accueil"><img src="assets/logo-edl.svg" alt="" width="300" height="158"></a>
+    <p class="app-name abel">PlannEDL</p>
+    <nav class="nav" aria-label="Navigation">
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Calendrier</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Mon profil</span></a>
+      <p class="nav__grp">Administration</p>
+      <a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Gestion des données</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg><span>Préparations</span></a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.8 5"/></svg><span>Utilisateurs</span></a>
+    </nav>
+    <div class="me">
+      <span class="avatar" aria-hidden="true">AM</span>
+      <p><b>Alice MARTIN</b><small>Administratrice</small></p>
+      <a href="#" aria-label="Se déconnecter"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg></a>
+    </div>
+  </aside>
+
+  <!-- ===================== CONTENU ===================== -->
+  <div class="main">
+    <header class="band band--cards">
+      <div class="wrap">
+        <div class="band__top">
+          <div>
+            <h1>Gestion des données</h1>
+          </div>
+          <ul class="chips" aria-label="État du planning">
+            <li class="chip" style="--acc:var(--teal)"><i></i>Gescof importé jusqu'au 31/01/2027</li>
+            <li class="chip" style="--acc:var(--pink)"><i></i>Absences à jour au 12/12/2026</li>
+          </ul>
+        </div>
+      </div>
+      <svg class="wave" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C220 70 420 4 700 30s520 36 740 6V64H0Z"/></svg>
+    </header>
+
+    <div class="wrap">
+      <section class="actions" aria-label="Imports et exports">
+
+        <!-- Import Gescof : état « fichier vérifié, en attente de confirmation » -->
+        <article class="card" style="--acc:var(--teal);--acc-dk:var(--teal-dk);--acc-rgb:49,183,188">
+          <figure class="bubble" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg></figure>
+          <h2 class="abel">Import Gescof</h2>
+          <p class="hook">Remplace les sessions de la période par celles du fichier.</p>
+          <form class="info">
+            <div class="row2">
+              <label class="field"><span class="lbl">Du</span><input type="date" value="2027-01-01"></label>
+              <label class="field"><span class="lbl">Au</span><input type="date" value="2027-01-31"></label>
+            </div>
+            <label class="drop is-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 15l2 2 4-4"/></svg><span><b>export-gescof-janvier.csv</b><small>CSV ; séparé par « ; » · 86 Ko</small></span><input class="sr" type="file" accept=".csv"></label>
+            <div class="preview" role="status">
+              <span class="lbl">Vérification du fichier</span>
+              <div class="preview__nums">
+                <p class="num"><b>412</b><span>sessions dans le fichier</span></p>
+                <p class="num"><b>398</b><span>sessions remplacées</span></p>
+                <p class="num"><b>2</b><span>lignes ignorées</span></p>
+              </div>
+              <p class="warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17h.01"/></svg>2 lignes sans date de session : elles seront datées du 01/01/2000.</p>
+            </div>
+            <ul class="list">
+              <li>Ajouts manuels et préparations conservés.</li>
+              <li>En cas d'erreur, rien n'est supprimé.</li>
+            </ul>
+          </form>
+          <div class="cta">
+            <button class="btn" type="button"><span>Confirmer l'import</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <button class="btn btn--ghost btn--sm" type="button"><span>Changer de fichier</span></button>
+          </div>
+        </article>
+
+        <!-- Import absences : état initial -->
+        <article class="card" style="--acc:var(--pink);--acc-dk:var(--pink-dk);--acc-rgb:231,29,115">
+          <figure class="bubble" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M10 14l4 4M14 14l-4 4"/></svg></figure>
+          <h2 class="abel">Import absences</h2>
+          <p class="hook">Indisponibilités des intervenants, sur la période choisie.</p>
+          <form class="info">
+            <div class="row2">
+              <label class="field"><span class="lbl">Du</span><input type="date" value="2026-12-01"></label>
+              <label class="field"><span class="lbl">Au</span><input type="date" value="2026-12-31"></label>
+            </div>
+            <label class="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg><span><b>Déposer le fichier CSV</b><small>ou cliquer pour le choisir</small></span><input class="sr" type="file" accept=".csv"></label>
+            <ul class="list">
+              <li>Le fichier est vérifié avant tout remplacement.</li>
+              <li>Seules les absences de la période sont remplacées.</li>
+            </ul>
+          </form>
+          <div class="cta">
+            <button class="btn" type="button"><span>Vérifier le fichier</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
+        </article>
+
+        <!-- Relevé mensuel -->
+        <article class="card card--wide" style="--acc:var(--yellow);--acc-dk:var(--yellow-dk);--acc-rgb:240,190,0;--btn:var(--blue)">
+          <figure class="bubble" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M8 13h8M8 17h8M12 11v8"/></svg></figure>
+          <h2 class="abel">Relevé mensuel</h2>
+          <p class="hook">Le relevé d'heures d'un intervenant, au format Excel.</p>
+          <form class="info">
+            <label class="field"><span class="lbl">Intervenant</span>
+              <select><option>BERNARD Lucie</option><option>DUBOIS Karim</option><option>LEROY Sophie</option></select>
+            </label>
+            <div class="row2">
+              <label class="field"><span class="lbl">Mois</span>
+                <select><option>Novembre</option><option selected>Décembre</option></select>
+              </label>
+              <label class="field"><span class="lbl">Année</span>
+                <select><option selected>2026</option><option>2027</option></select>
+              </label>
+            </div>
+            <ul class="list">
+              <li>Sessions Gescof, ajouts et préparations du mois.</li>
+              <li>Heures au contrat : <b>12 h</b> par semaine.</li>
+            </ul>
+          </form>
+          <div class="cta">
+            <button class="btn" type="button"><span>Télécharger le relevé</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg></button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ===================== AJOUTS MANUELS ===================== -->
+      <section class="panel" aria-labelledby="t-ajouts">
+        <div class="panel__head">
+          <div>
+            <h2 id="t-ajouts" class="abel">Sessions ajoutées à la main <span class="count">7</span></h2>
+            <p class="panel__sub">Sessions hors Gescof : aucun import ne les modifie.</p>
+          </div>
+          <button class="btn" type="button" style="--btn:var(--blue)"><span>Ajouter une session</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+
+        <div class="tools">
+          <div class="seg" role="group" aria-label="Période">
+            <button type="button">Novembre</button>
+            <button type="button" aria-pressed="true">Décembre</button>
+            <button type="button">Janvier</button>
+            <button type="button">Tout</button>
+          </div>
+          <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sr">Rechercher</span><input type="search" placeholder="Intervenant, code produit, lieu…"></label>
+        </div>
+
+        <div class="tbl">
+          <table>
+            <thead><tr><th>Date</th><th>Horaire</th><th>Intervenant</th><th>Code produit</th><th>Libellé · lieu</th><th>Participants</th><th><span class="sr">Actions</span></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="date"><span class="day"><b>16</b><small>déc.</small></span></div></td>
+                <td class="when"><b>09:00 – 12:00</b><small>mercredi</small></td>
+                <td><span class="who" style="--c:var(--teal-dk)"><i aria-hidden="true">LB</i>BERNARD Lucie</span></td>
+                <td><span class="tag" style="--c:var(--teal)">ANG-ADU-B1</span></td>
+                <td class="lib"><b>Anglais adultes · conversation</b><small>École, salle 3</small></td>
+                <td class="ppl">8</td>
+                <td><div class="ops"><button class="ico" type="button" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg></button><button class="ico ico--del" type="button" aria-label="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td>
+              </tr>
+              <tr>
+                <td><div class="date"><span class="day"><b>17</b><small>déc.</small></span></div></td>
+                <td class="when"><b>14:00 – 16:00</b><small>jeudi</small></td>
+                <td><span class="who" style="--c:var(--pink-dk)"><i aria-hidden="true">KD</i>DUBOIS Karim</span></td>
+                <td><span class="tag" style="--c:var(--pink)">ESP-ENF-A1</span></td>
+                <td class="lib"><b>Espagnol enfants · initiation</b><small>Médiathèque de Coquelles</small></td>
+                <td class="ppl">12</td>
+                <td><div class="ops"><button class="ico" type="button" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg></button><button class="ico ico--del" type="button" aria-label="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td>
+              </tr>
+              <tr>
+                <td><div class="date"><span class="day"><b>18</b><small>déc.</small></span></div></td>
+                <td class="when"><b>10:00 – 11:30</b><small>vendredi</small></td>
+                <td><span class="who" style="--c:var(--violet)"><i aria-hidden="true">SL</i>LEROY Sophie</span></td>
+                <td><span class="tag" style="--c:var(--violet)">LSF-BEB</span></td>
+                <td class="lib"><b>Langue des signes bébé</b><small>École, salle 1</small></td>
+                <td class="ppl">6</td>
+                <td><div class="ops"><button class="ico" type="button" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg></button><button class="ico ico--del" type="button" aria-label="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td>
+              </tr>
+              <tr>
+                <td><div class="date"><span class="day"><b>21</b><small>déc.</small></span></div></td>
+                <td class="when"><b>09:30 – 12:30</b><small>lundi</small></td>
+                <td><span class="who" style="--c:var(--blue)"><i aria-hidden="true">TM</i>MOREAU Thomas</span></td>
+                <td><span class="tag" style="--c:var(--blue)">NEE-PRO-A2</span></td>
+                <td class="lib"><b>Néerlandais professionnel</b><small>Entreprise, Calais</small></td>
+                <td class="ppl">5</td>
+                <td><div class="ops"><button class="ico" type="button" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg></button><button class="ico ico--del" type="button" aria-label="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td>
+              </tr>
+              <tr>
+                <td><div class="date"><span class="day"><b>22</b><small>déc.</small></span></div></td>
+                <td class="when"><b>14:00 – 17:00</b><small>mardi</small></td>
+                <td><span class="who" style="--c:var(--yellow-dk)"><i aria-hidden="true">NP</i>PETIT Nora</span></td>
+                <td><span class="tag" style="--c:var(--yellow)">MAN-ADO-A1</span></td>
+                <td class="lib"><b>Mandarin ados · stage vacances</b><small>École, salle 2</small></td>
+                <td class="ppl">10</td>
+                <td><div class="ops"><button class="ico" type="button" aria-label="Modifier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z"/></svg></button><button class="ico ico--del" type="button" aria-label="Supprimer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <p>5 sessions sur 7 · décembre 2026</p>
+          <ul><li><a href="#" aria-current="page">1</a></li><li><a href="#">2</a></li></ul>
+        </div>
+      </section>
+
+      <p class="foot">Maquette 1 · planning-edl · données fictives</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
